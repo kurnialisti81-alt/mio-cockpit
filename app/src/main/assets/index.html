@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>Mio Sporty Digital Cockpit</title>
+<style>
+/* ========== 1. RESET & BASE ========== */
+*,*::before,*::after{box-sizing:border-box}
+html,body,h1,h2,h3,h4,h5,h6,p,ul,ol,li{margin:0;padding:0}
+ul,ol{list-style:none}
+button{font:inherit;color:inherit;background:none;border:none;padding:0;cursor:pointer}
+input{font:inherit;color:inherit}
+a{color:inherit;text-decoration:none}
+img,video{max-width:100%;height:auto}
+svg{display:block}
+input[type=number]::-webkit-outer-spin-button,
+input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+input[type=number]{-moz-appearance:textfield;appearance:textfield}
+
+:root{
+  --cockpit-bg:#090b10;
+  --cockpit-card:#121620;
+  --cockpit-border:#1f2636;
+  --cockpit-accent:#00f0ff;
+  --cockpit-warn:#ffb800;
+  --cockpit-danger:#ff2a55;
+  --cockpit-safe:#00e676;
+}
+body{
+  font-family:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  background:#090b10;color:#f8fafc;
+  -webkit-font-smoothing:antialiased;
+  min-height:100vh;
+}
+.font-digital{font-family:'Orbitron','Courier New',ui-monospace,monospace;}
+
+/* ========== 2. TAILWIND-EQUIVALENT UTILITIES ========== */
+.flex{display:flex}
+.grid{display:grid}
+.hidden{display:none}
+.block{display:block}
+.inline-block{display:inline-block}
+.inline-flex{display:inline-flex}
+.flex-col{flex-direction:column}
+.flex-wrap{flex-wrap:wrap}
+.flex-grow{flex-grow:1}
+.flex-1{flex:1 1 0%}
+.flex-shrink-0{flex-shrink:0}
+.grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.grid-cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.items-center{align-items:center}
+.justify-center{justify-content:center}
+.justify-between{justify-content:space-between}
+.justify-end{justify-content:flex-end}
+.content-center{align-content:center}
+.cursor-pointer{cursor:pointer}
+.gap-1{gap:.25rem}
+.gap-1\.5{gap:.375rem}
+.gap-2{gap:.5rem}
+.gap-2\.5{gap:.625rem}
+.gap-3{gap:.75rem}
+.space-y-3>*+*{margin-top:.75rem}
+.space-y-3\.5>*+*{margin-top:.875rem}
+.p-1{padding:.25rem}
+.p-1\.5{padding:.375rem}
+.p-2{padding:.5rem}
+.p-2\.5{padding:.625rem}
+.p-3{padding:.75rem}
+.p-3\.5{padding:.875rem}
+.p-4{padding:1rem}
+.p-5{padding:1.25rem}
+.px-1{padding-left:.25rem;padding-right:.25rem}
+.px-2{padding-left:.5rem;padding-right:.5rem}
+.px-3{padding-left:.75rem;padding-right:.75rem}
+.px-3\.5{padding-left:.875rem;padding-right:.875rem}
+.px-4{padding-left:1rem;padding-right:1rem}
+.py-1{padding-top:.25rem;padding-bottom:.25rem}
+.py-2{padding-top:.5rem;padding-bottom:.5rem}
+.py-2\.5{padding-top:.625rem;padding-bottom:.625rem}
+.py-3{padding-top:.75rem;padding-bottom:.75rem}
+.py-3\.5{padding-top:.875rem;padding-bottom:.875rem}
+.mt-0\.5{margin-top:.125rem}
+.mt-1{margin-top:.25rem}
+.mt-1\.5{margin-top:.375rem}
+.mt-2{margin-top:.5rem}
+.mt-4{margin-top:1rem}
+.mt-5{margin-top:1.25rem}
+.mb-1{margin-bottom:.25rem}
+.mb-2{margin-bottom:.5rem}
+.mb-3{margin-bottom:.75rem}
+.my-3{margin-top:.75rem;margin-bottom:.75rem}
+.my-4{margin-top:1rem;margin-bottom:1rem}
+.mx-auto{margin-left:auto;margin-right:auto}
+.w-2{width:.5rem}.w-2\.5{width:.625rem}.w-4{width:1rem}.w-5{width:1.25rem}
+.w-full{width:100%}
+.h-2{height:.5rem}.h-2\.5{height:.625rem}.h-4{height:1rem}.h-5{height:1.25rem}
+.h-9{height:2.25rem}
+.h-full{height:100%}
+.max-w-md{max-width:28rem}
+.max-w-2xl{max-width:42rem}
+.max-h-\[90vh\]{max-height:90vh}
+.min-h-\[44px\]{min-height:44px}
+.min-h-screen{min-height:100vh}
+.text-\[10px\]{font-size:10px;line-height:1.4}
+.text-\[11px\]{font-size:11px;line-height:1.4}
+.text-xs{font-size:.75rem;line-height:1rem}
+.text-sm{font-size:.875rem;line-height:1.25rem}
+.text-base{font-size:1rem;line-height:1.5rem}
+.text-lg{font-size:1.125rem;line-height:1.75rem}
+.text-xl{font-size:1.25rem;line-height:1.75rem}
+.font-sans{font-family:'Inter',system-ui,sans-serif}
+.font-medium{font-weight:500}
+.font-semibold{font-weight:600}
+.font-bold{font-weight:700}
+.font-extrabold{font-weight:800}
+.font-black{font-weight:900}
+.uppercase{text-transform:uppercase}
+.tracking-wide{letter-spacing:.025em}
+.tracking-wider{letter-spacing:.05em}
+.tracking-widest{letter-spacing:.1em}
+.tracking-\[0\.24em\]{letter-spacing:.24em}
+.text-left{text-align:left}
+.text-center{text-align:center}
+.text-right{text-align:right}
+.underline{text-decoration-line:underline}
+.underline-offset-4{text-underline-offset:4px}
+.text-white{color:#fff}
+.text-slate-200{color:#e2e8f0}
+.text-slate-300{color:#cbd5e1}
+.text-slate-400{color:#94a3b8}
+.text-slate-500{color:#64748b}
+.text-slate-950{color:#020617}
+.text-cockpit-accent{color:var(--cockpit-accent)}
+.text-cockpit-warn{color:var(--cockpit-warn)}
+.text-cockpit-danger{color:var(--cockpit-danger)}
+.text-cockpit-safe{color:var(--cockpit-safe)}
+.text-amber-400{color:#fbbf24}
+.text-emerald-400{color:#34d399}
+.bg-cockpit-bg{background-color:var(--cockpit-bg)}
+.bg-cockpit-card{background-color:var(--cockpit-card)}
+.bg-cockpit-accent{background-color:var(--cockpit-accent)}
+.bg-cockpit-danger{background-color:var(--cockpit-danger)}
+.bg-cockpit-warn{background-color:var(--cockpit-warn)}
+.bg-cockpit-safe{background-color:var(--cockpit-safe)}
+.bg-slate-700{background-color:#334155}
+.bg-slate-800{background-color:#1e293b}
+.bg-slate-800\/80{background-color:rgba(30,41,59,.8)}
+.bg-black\/80{background-color:rgba(0,0,0,.8)}
+.bg-emerald-600\/20{background-color:rgba(5,150,105,.2)}
+.bg-cockpit-bg\/80{background-color:rgba(9,11,16,.8)}
+.bg-cockpit-bg\/60{background-color:rgba(9,11,16,.6)}
+.bg-gradient-to-r{background-image:linear-gradient(to right,var(--tw-gradient-from,transparent),var(--tw-gradient-to,transparent))}
+.from-cyan-500{--tw-gradient-from:#06b6d4}
+.to-blue-600{--tw-gradient-to:#2563eb}
+.from-cyan-400{--tw-gradient-from:#22d3ee}
+.to-blue-500{--tw-gradient-to:#3b82f6}
+.border{border-width:1px;border-style:solid}
+.border-b{border-bottom-width:1px;border-bottom-style:solid}
+.border-cockpit-border{border-color:var(--cockpit-border)}
+.border-cockpit-border\/60{border-color:rgba(31,38,54,.6)}
+.border-cockpit-accent{border-color:var(--cockpit-accent)}
+.border-cockpit-accent\/50{border-color:rgba(0,240,255,.5)}
+.border-slate-700{border-color:#334155}
+.border-emerald-500\/50{border-color:rgba(16,185,129,.5)}
+.rounded{border-radius:.25rem}
+.rounded-lg{border-radius:.5rem}
+.rounded-xl{border-radius:.75rem}
+.rounded-2xl{border-radius:1rem}
+.rounded-3xl{border-radius:1.5rem}
+.rounded-full{border-radius:9999px}
+.shadow-lg{box-shadow:0 10px 15px -3px rgba(0,0,0,.1),0 4px 6px -4px rgba(0,0,0,.1)}
+.shadow-xl{box-shadow:0 20px 25px -5px rgba(0,0,0,.1),0 8px 10px -6px rgba(0,0,0,.1)}
+.shadow-2xl{box-shadow:0 25px 50px -12px rgba(0,0,0,.25)}
+.shadow-cyan-500\/20{box-shadow:0 10px 15px -3px rgba(6,182,212,.2)}
+.shadow-\[0_0_8px_\#00e676\]{box-shadow:0 0 8px #00e676}
+.backdrop-blur-sm{backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+.opacity-50{opacity:.5}
+.transition{transition:color .15s,background-color .15s,border-color .15s,opacity .15s,transform .15s}
+.transition-all{transition:all .15s ease-out}
+.transition-colors{transition:color .15s,background-color .15s,border-color .15s}
+.transition-opacity{transition:opacity .15s}
+.duration-500{transition-duration:500ms}
+.ease-out{transition-timing-function:cubic-bezier(0,0,.2,1)}
+.-translate-x-1\/2{transform:translateX(-50%)}
+.fixed{position:fixed}
+.absolute{position:absolute}
+.relative{position:relative}
+.inset-0{top:0;right:0;bottom:0;left:0}
+.right-0{right:0}
+.left-1\/2{left:50%}
+.bottom-16{bottom:4rem}
+.z-10{z-index:10}
+.z-50{z-index:50}
+.overflow-hidden{overflow:hidden}
+.overflow-y-auto{overflow-y:auto}
+.pointer-events-none{pointer-events:none}
+.accent-cyan-400{accent-color:#22d3ee}
+.focus\:outline-none:focus{outline:none}
+.focus\:border-cockpit-accent:focus{border-color:var(--cockpit-accent)}
+.disabled\:opacity-50:disabled{opacity:.5}
+.active\:scale-95:active{transform:scale(.95)}
+.active\:scale-\[0\.98\]:active{transform:scale(.98)}
+@media (hover:hover){
+  .hover\:text-white:hover{color:#fff}
+  .hover\:bg-slate-700:hover{background-color:#334155}
+  .hover\:bg-cyan-300:hover{background-color:#67e8f9}
+  .hover\:bg-emerald-600\/30:hover{background-color:rgba(5,150,105,.3)}
+  .hover\:from-cyan-400:hover{--tw-gradient-from:#22d3ee}
+  .hover\:to-blue-500:hover{--tw-gradient-to:#3b82f6}
+}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+.animate-pulse{animation:pulse 2s cubic-bezier(.4,0,.6,1) infinite}
+
+/* ========== 3. ORIGINAL CUSTOM STYLES ========== */
+*{-webkit-tap-highlight-color:transparent;user-select:none}
+input{user-select:text}
+img,video{max-width:100%;height:auto}
+iframe,embed,object,svg{max-width:100%}
+#menu-toggle{display:none}
+.speed-panel{
+  --speed-progress:0;--speed-scale:#8c9bb1;
+  background:radial-gradient(ellipse at 50% 0%,#152c39,transparent 68%),#10151e;
+  border-top-color:#385265;
+}
+.speed-panel[data-source="gps"]{--speed-scale:#66ebf2}
+.speed-panel[data-source="estimate"],.speed-panel[data-source="simulation"]{--speed-scale:#ffd079}
+.speed-source{color:var(--speed-scale);border-color:color-mix(in srgb,currentColor 36%,transparent);background:#10151e}
+.speed-dial{position:relative;isolation:isolate;display:grid;justify-items:center;padding-block:clamp(1rem,4vw,2.5rem) .875rem;text-align:center}
+.speed-dial::before,.speed-dial::after{content:'';position:absolute;inset-block:18% 10%;width:15%;z-index:-1;background:repeating-linear-gradient(0deg,#6bc8d31e 0 1px,transparent 1px 8px)}
+.speed-dial::before{left:0;transform:skewY(-24deg)}
+.speed-dial::after{right:0;transform:skewY(24deg)}
+#speed-display{font-size:clamp(4rem,19.5vw,9rem);font-variant-numeric:tabular-nums;letter-spacing:-.055em;margin-inline-end:-.055em;line-height:1}
+.speed-track{--speed-segments:repeating-linear-gradient(to right,#000 0 calc(100%/18 - 3px),transparent calc(100%/18 - 3px) calc(100%/18));height:.625rem;background:linear-gradient(#43536a,#253244);overflow:hidden;-webkit-mask-image:var(--speed-segments);mask-image:var(--speed-segments)}
+.speed-track::before{content:'';display:block;height:100%;background:var(--speed-scale);transform:scaleX(var(--speed-progress));transform-origin:left;transition:transform 180ms ease-out}
+.speed-meter{min-width:0;padding:clamp(.5rem,2.5vw,1rem);border:1px solid #2a394a;border-radius:.875rem;background:#0d121b;overflow-wrap:anywhere}
+.trip-reset{display:grid;place-items:center;width:44px;height:44px;flex-shrink:0;color:#b5c3d5;border-radius:.75rem}
+.trip-reset:hover,.trip-reset:focus-visible{background:#243247}
+.meter-value{font-size:clamp(1.15rem,5.1vw,1.65rem)}
+@media (orientation:landscape) and (max-height:500px){
+  #speed-display{font-size:clamp(4rem,21dvh,6rem)}
+  .speed-dial{padding-block-start:.75rem}
+}
+@media (prefers-reduced-motion:reduce){.speed-track::before{transition:none}}
+.glow-danger{text-shadow:0 0 18px rgba(255,42,85,.6)}
+@keyframes pulse-fast{0%,100%{opacity:1}50%{opacity:.35}}
+.animate-fuel-critical{animation:pulse-fast .9s cubic-bezier(.4,0,.6,1) infinite}
+.fuel-segments{background-image:repeating-linear-gradient(to right,transparent,transparent calc(10% - 3px),#121620 calc(10% - 3px),#121620 10%)}
+
+/* ========== 4. MOBILE TOUCH OPTIMIZATIONS ========== */
+@media (max-width:639px),(hover:none) and (pointer:coarse) and (max-width:959px){
+  body{font-size:16px;overflow-wrap:anywhere}
+  body :is(.text-xs,.text-sm,[class~="text-[10px]"],[class~="text-[11px]"]){font-size:1rem;line-height:1.4}
+  button,input[type="number"],.reset-trip-option{min-width:44px;min-height:44px}
+  button svg,#gps-dot,#fuel-icon,#chk-reset-trip{flex-shrink:0}
+  .status-bar{position:relative;gap:.5rem}
+  #menu-toggle{display:inline-flex;flex-shrink:0}
+  #menu-toggle[aria-expanded="false"]+#cockpit-actions{display:none}
+  #cockpit-actions{position:absolute;z-index:10;top:calc(100% + .5rem);right:0;width:max-content;max-width:100%;display:grid;padding:.5rem;border:1px solid #1f2636;border-radius:1rem;background:#121620;box-shadow:0 12px 24px #090b10a6}
+  #cockpit-actions button{display:flex;align-items:center;gap:.625rem;padding:.5rem .75rem}
+  #cockpit-actions span{display:inline}
+  .cockpit-reading{gap:.5rem;flex-wrap:wrap}
+  body .cockpit-dialog{max-height:100%;overflow-y:auto;overscroll-behavior:contain}
+  .cockpit-dialog-header{gap:.5rem}
+  .cockpit-dialog-header button{flex-shrink:0}
+  #toast{width:max-content;max-width:calc(100% - 1.5rem)}
+}
+
+/* ========== 5. RESPONSIVE SM (≥640px) ========== */
+@media (min-width:640px){
+  .sm\:p-4{padding:1rem}
+  .sm\:p-5{padding:1.25rem}
+  .sm\:gap-3{gap:.75rem}
+  .sm\:text-xl{font-size:1.25rem;line-height:1.75rem}
+  .sm\:inline{display:inline}
+}
+</style>
+</head>
+<body class="min-h-screen flex flex-col justify-between p-3 sm:p-5 max-w-2xl mx-auto">
+
+<header class="status-bar flex items-center justify-between bg-cockpit-card border border-cockpit-border rounded-2xl px-3.5 py-2.5 shadow-lg">
+  <div class="flex items-center gap-2.5">
+    <div class="w-2.5 h-2.5 rounded-full bg-cockpit-danger" id="gps-dot"></div>
+    <div>
+      <h1 class="text-xs font-bold tracking-wider uppercase text-slate-300">MIO SPORTY <span class="text-cockpit-accent">5TL</span></h1>
+      <p class="text-[11px] text-slate-400" id="gps-status-text" role="status">Menunggu izin dan sinyal GPS…</p>
+      <a id="gps-open-tab" href="./" target="_blank" rel="noopener" hidden class="min-h-[44px] content-center text-[11px] text-cockpit-accent underline underline-offset-4 [&:not([hidden])]:inline-block">Buka di tab baru</a>
+      <button id="gps-retry-inline" type="button" onclick="startGPS()" hidden class="min-h-[44px] text-left text-[11px] text-cockpit-accent underline underline-offset-4">Coba lagi</button>
+    </div>
+  </div>
+  <button type="button" id="menu-toggle" aria-expanded="false" aria-controls="cockpit-actions" class="items-center justify-center gap-2 px-3 rounded-xl bg-slate-800/80 border border-slate-700 font-medium text-slate-300 hover:text-white">
+    <svg class="w-5 h-5" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+    Menu
+  </button>
+  <nav id="cockpit-actions" aria-label="Kontrol kokpit" class="flex items-center gap-2">
+    <button id="btn-wakelock" onclick="toggleWakeLock()" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800/80 border border-slate-700 text-xs font-medium text-slate-300 active:scale-95 transition">
+      <svg id="icon-wakelock" class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+      <span id="text-wakelock" class="hidden sm:inline">Layar Nyala</span>
+    </button>
+    <button onclick="openModal('modal-settings', this)" class="p-2 rounded-xl bg-slate-800/80 border border-slate-700 text-slate-300 hover:text-white active:scale-95 transition" aria-label="Pengaturan">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+      <span class="hidden">Pengaturan</span>
+    </button>
+  </nav>
+</header>
+
+<main class="my-3 flex flex-col gap-3 flex-grow">
+  <section id="speed-panel" data-source="waiting" aria-labelledby="speed-label" class="speed-panel border border-cockpit-border rounded-3xl p-3 sm:p-5 shadow-xl">
+    <div class="flex items-center justify-between gap-2">
+      <h2 id="speed-label" class="text-xs font-bold uppercase tracking-wider text-slate-300">Kecepatan</h2>
+      <span id="speed-source" class="speed-source rounded-lg border px-2 py-1 text-[11px] font-bold uppercase">Mencari GPS</span>
+    </div>
+    <div class="speed-dial font-digital">
+      <div id="speed-display" class="font-black text-white">—</div>
+      <div class="mt-2 font-bold tracking-[0.24em]" style="color:var(--speed-scale)">km/h</div>
+    </div>
+    <div class="mb-3" aria-hidden="true">
+      <div class="speed-track"></div>
+      <div class="mt-1.5 flex justify-between font-digital text-[11px] tracking-wide text-slate-400">
+        <span>0</span><span>60</span><span>120</span><span>180</span>
+      </div>
+    </div>
+    <div class="grid grid-cols-2 gap-2 sm:gap-3">
+      <div class="speed-meter">
+        <div class="flex items-center justify-between gap-1">
+          <h3 class="text-xs font-semibold uppercase tracking-wide text-slate-300">Trip</h3>
+          <button type="button" onclick="resetTripOnly()" aria-label="Reset trip" title="Reset trip" class="trip-reset">
+            <svg class="h-4 w-4" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+          </button>
+        </div>
+        <div class="meter-value font-digital font-bold text-white"><span id="trip-display">0.0</span> <span class="font-sans text-sm text-slate-300">km</span></div>
+        <p class="mt-1 text-xs text-slate-400">Sejak reset</p>
+      </div>
+      <div class="speed-meter text-right">
+        <h3 class="flex min-h-[44px] items-center justify-end text-xs font-semibold uppercase tracking-wide text-slate-300">Sisa Jarak</h3>
+        <div class="meter-value font-digital font-bold text-cockpit-accent">≈<span id="range-display">118</span> <span class="font-sans text-sm text-slate-300">km</span></div>
+        <p class="mt-1 text-xs text-slate-400">Estimasi BBM</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="bg-cockpit-card border border-cockpit-border rounded-3xl p-4 sm:p-5 flex flex-col justify-between shadow-xl">
+    <div>
+      <div class="cockpit-reading flex items-center justify-between mb-2">
+        <div class="flex items-center gap-2">
+          <svg id="fuel-icon" class="w-5 h-5 text-cockpit-safe transition-colors" fill="currentColor" viewBox="0 0 24 24"><path d="M19.77 7.23l.01-.01-3.72-3.72L15 4.56l2.11 2.11c-.94.36-1.61 1.26-1.61 2.33a2.5 2.5 0 002.5 2.5c.36 0 .69-.08 1-.21v7.21c0 .55-.45 1-1 1s-1-.45-1-1V14c0-1.1-.9-2-2-2h-1V5c0-1.1-.9-2-2-2H6c-1.1 0-2 .9-2 2v16h10v-7.5h1.5v5a2.5 2.5 0 005 0V9c0-.69-.28-1.32-.73-1.77zM12 10H6V5h6v5zm6 0c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1z"/></svg>
+          <span class="text-xs font-semibold uppercase tracking-widest text-slate-300">Estimasi BBM</span>
+        </div>
+        <span id="fuel-percent-text" class="font-digital font-extrabold text-xl text-cockpit-safe">100%</span>
+      </div>
+      <div class="relative w-full h-9 bg-cockpit-bg rounded-xl p-1 border border-cockpit-border overflow-hidden">
+        <div id="fuel-bar-fill" class="h-full rounded-lg bg-cockpit-safe transition-all duration-500 ease-out" style="width:100%"></div>
+        <div class="absolute inset-0 fuel-segments pointer-events-none"></div>
+      </div>
+      <div class="flex justify-between text-[10px] font-digital text-slate-500 mt-1 px-1"><span>E</span><span>1/4</span><span>1/2</span><span>3/4</span><span>F</span></div>
+    </div>
+    <div class="grid grid-cols-2 gap-2.5 my-3">
+      <div class="bg-cockpit-bg/80 rounded-2xl p-3 border border-cockpit-border/60">
+        <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Sisa Tangki</div>
+        <div class="font-digital font-bold text-lg sm:text-xl text-white mt-0.5"><span id="fuel-liters-display">3.70</span> <span class="text-xs font-sans text-slate-400">L</span></div>
+        <div class="text-[10px] text-slate-500 mt-0.5">Max <span id="max-cap-label">3.7</span> L</div>
+      </div>
+      <div class="bg-cockpit-bg/80 rounded-2xl p-3 border border-cockpit-border/60">
+        <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Total Odometer</div>
+        <div class="font-digital font-bold text-lg sm:text-xl text-white mt-0.5"><span id="odo-display">00000.0</span> <span class="text-xs font-sans text-slate-400">km</span></div>
+        <div class="text-[10px] text-slate-400 mt-0.5">Rata-rata <span id="avg-cons-label">32</span> km/L</div>
+      </div>
+    </div>
+    <button onclick="openRefuelModal(this)" class="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 font-extrabold text-sm uppercase tracking-wider shadow-lg shadow-cyan-500/20 flex items-center justify-center gap-2 active:scale-[0.98] transition">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path></svg>
+      Isi Bensin / Refuel
+    </button>
+  </section>
+</main>
+
+<footer class="bg-cockpit-card border border-cockpit-border rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+  <button id="btn-sim" onclick="toggleSimulation()" class="flex-1 py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-semibold flex items-center justify-center gap-2 active:scale-95 transition">
+    <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+    <span id="text-sim">Tes Jalan (Simulasi)</span>
+  </button>
+  <button id="btn-gps" onclick="startGPS()" class="py-2.5 px-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 font-medium active:scale-95 transition disabled:opacity-50">Coba Ulang GPS</button>
+</footer>
+
+<div id="modal-refuel" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+  <div class="cockpit-dialog bg-cockpit-card border border-cockpit-border rounded-3xl w-full max-w-md p-5 shadow-2xl">
+    <div class="cockpit-dialog-header flex justify-between items-center pb-3 border-b border-cockpit-border">
+      <h2 class="text-base font-bold text-white flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-cockpit-accent"></span>Catat Pembelian BBM</h2>
+      <button onclick="closeModal('modal-refuel')" aria-label="Tutup" class="p-1.5 rounded-lg text-slate-400 hover:text-white bg-slate-800"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg></button>
+    </div>
+    <div class="grid grid-cols-2 gap-2 bg-cockpit-bg p-1 rounded-xl my-4 border border-cockpit-border">
+      <button id="tab-rupiah" onclick="switchRefuelTab('rupiah')" class="py-2 rounded-lg text-xs font-bold bg-cockpit-accent text-slate-950 transition">Nominal Rupiah (Rp)</button>
+      <button id="tab-liter" onclick="switchRefuelTab('liter')" class="py-2 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition">Jumlah Liter (L)</button>
+    </div>
+    <div id="panel-rupiah" class="space-y-3">
+      <div>
+        <label for="input-rupiah" class="block text-xs text-slate-400 mb-1">Nominal Beli (Rp)</label>
+        <input type="number" inputmode="numeric" id="input-rupiah" oninput="calcFromRupiah()" placeholder="Contoh: 15000" class="w-full bg-cockpit-bg border border-slate-700 rounded-xl px-4 py-3 text-lg font-digital text-white focus:outline-none focus:border-cockpit-accent" />
+      </div>
+      <div class="grid grid-cols-4 gap-2">
+        <button type="button" onclick="setRupiahPreset(10000)" class="py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 border border-slate-700">10 rb</button>
+        <button type="button" onclick="setRupiahPreset(15000)" class="py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 border border-slate-700">15 rb</button>
+        <button type="button" onclick="setRupiahPreset(20000)" class="py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 border border-slate-700">20 rb</button>
+        <button type="button" onclick="setRupiahPreset(30000)" class="py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 border border-slate-700">30 rb</button>
+      </div>
+      <div class="cockpit-reading text-xs text-slate-400 bg-cockpit-bg/60 p-2.5 rounded-xl border border-cockpit-border flex justify-between">
+        <span>Konversi Liter (@ Rp <span id="modal-price-info">10.000</span>/L):</span>
+        <span class="font-digital font-bold text-cockpit-accent">+<span id="converted-liters">0.00</span> L</span>
+      </div>
+    </div>
+    <div id="panel-liter" class="hidden space-y-3">
+      <div>
+        <label for="input-liter" class="block text-xs text-slate-400 mb-1">Jumlah Liter Masuk</label>
+        <input type="number" inputmode="decimal" step="0.01" id="input-liter" placeholder="Contoh: 1.5" class="w-full bg-cockpit-bg border border-slate-700 rounded-xl px-4 py-3 text-lg font-digital text-white focus:outline-none focus:border-cockpit-accent" />
+      </div>
+    </div>
+    <label class="reset-trip-option flex items-center gap-2.5 mt-4 cursor-pointer text-xs text-slate-300">
+      <input type="checkbox" id="chk-reset-trip" checked class="w-4 h-4 rounded accent-cyan-400" />
+      <span>Reset otomatis angka <b>Trip BBM</b> ke 0.0 km</span>
+    </label>
+    <div class="grid grid-cols-2 gap-2.5 mt-5">
+      <button type="button" onclick="fillFullTank()" class="py-3 px-3 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/50 text-emerald-400 font-bold text-xs uppercase tracking-wider active:scale-95 transition">Full Tank (Penuh)</button>
+      <button type="button" onclick="submitRefuel()" class="py-3 px-3 rounded-xl bg-cockpit-accent hover:bg-cyan-300 text-slate-950 font-extrabold text-xs uppercase tracking-wider active:scale-95 transition">Simpan BBM</button>
+    </div>
+  </div>
+</div>
+
+<div id="modal-settings" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+  <div class="cockpit-dialog bg-cockpit-card border border-cockpit-border rounded-3xl w-full max-w-md p-5 shadow-2xl max-h-[90vh] overflow-y-auto">
+    <div class="cockpit-dialog-header flex justify-between items-center pb-3 border-b border-cockpit-border">
+      <h2 class="text-base font-bold text-white">Kalibrasi Mio Sporty</h2>
+      <button onclick="closeModal('modal-settings')" aria-label="Tutup" class="p-1.5 rounded-lg text-slate-400 hover:text-white bg-slate-800"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg></button>
+    </div>
+    <div class="space-y-3.5 my-4 text-xs">
+      <div><label class="block text-slate-400 mb-1">Kapasitas Tangki Maksimal (Liter)</label><input type="number" step="0.1" id="set-capacity" class="w-full bg-cockpit-bg border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm font-digital text-white focus:outline-none focus:border-cockpit-accent" /><p class="text-[11px] text-slate-500 mt-1">Standar Yamaha Mio Sporty (5TL): 3.7 Liter.</p></div>
+      <div><label class="block text-slate-400 mb-1">Konsumsi BBM Rata-rata (km / Liter)</label><input type="number" step="0.5" id="set-consumption" class="w-full bg-cockpit-bg border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm font-digital text-white focus:outline-none focus:border-cockpit-accent" /><p class="text-[11px] text-slate-500 mt-1">Mio karbu standar umumnya 30 - 35 km/L.</p></div>
+      <div><label class="block text-slate-400 mb-1">Harga BBM per Liter (Rp)</label><input type="number" step="100" id="set-price" class="w-full bg-cockpit-bg border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm font-digital text-white focus:outline-none focus:border-cockpit-accent" /><p class="text-[11px] text-slate-500 mt-1">Default Pertalite: Rp 10.000 / Liter.</p></div>
+      <div><label class="block text-slate-400 mb-1">Koreksi Manual Sisa BBM Saat Ini (Liter)</label><input type="number" step="0.05" id="set-current-fuel" class="w-full bg-cockpit-bg border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm font-digital text-white focus:outline-none focus:border-cockpit-accent" /></div>
+      <div><label class="block text-slate-400 mb-1">Koreksi Total Odometer (km)</label><input type="number" step="0.1" id="set-odometer" class="w-full bg-cockpit-bg border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm font-digital text-white focus:outline-none focus:border-cockpit-accent" /></div>
+    </div>
+    <button onclick="saveSettings()" class="w-full py-3 rounded-xl bg-cockpit-accent hover:bg-cyan-300 text-slate-950 font-extrabold text-xs uppercase tracking-wider active:scale-95 transition">Simpan Pengaturan</button>
+  </div>
+</div>
+
+<div id="toast" class="fixed bottom-16 left-1/2 -translate-x-1/2 z-50 hidden bg-slate-800 border border-cockpit-accent/50 text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-2xl transition-opacity">Notifikasi</div>
+
+<script>
+// ====== STATE & STORAGE ======
+const STORAGE_KEY = 'mio_sporty_cockpit_v1';
+let appState = { tankCapacity:3.7, consumption:32.0, fuelPrice:10000, currentFuel:3.7, odometer:0.0, tripFuel:0.0 };
+
+const GPS_STALE_MS=9000, GPS_HISTORY_MS=16000, GPS_PROBE_AFTER_MS=5000, GPS_MAX_SPEED_KMH=200, GPS_MAX_ACCURACY_M=60;
+const GPS_SOURCE_LABELS={waiting:'Mencari GPS',gps:'GPS perangkat',estimate:'Estimasi GPS',unavailable:'GPS belum siap',simulation:'Simulasi'};
+let gpsFixes=[], distanceAnchor=null, lastGpsTimestamp=0, lastSpeedTimestamp=0, filteredSpeedKmh=null;
+let gpsExpiry=null, gpsSession=null, isSimulating=false, liveStateBeforeSimulation=null, simInterval=null, wakeLock=null;
+let refuelMode='rupiah', modalTrigger=null;
+
+const menuToggle=document.getElementById('menu-toggle');
+const cockpitActions=document.getElementById('cockpit-actions');
+function closeCockpitMenu(returnFocus=false){menuToggle.setAttribute('aria-expanded','false');if(returnFocus)menuToggle.focus();}
+menuToggle.addEventListener('click',()=>{const e=menuToggle.getAttribute('aria-expanded')==='true';menuToggle.setAttribute('aria-expanded',String(!e));});
+document.addEventListener('click',(ev)=>{if(menuToggle.getAttribute('aria-expanded')!=='true'||menuToggle.contains(ev.target))return;if(cockpitActions.contains(ev.target)&&!ev.target.closest('button'))return;closeCockpitMenu(cockpitActions.contains(document.activeElement));});
+document.addEventListener('keydown',(ev)=>{if(ev.key==='Escape'&&menuToggle.getAttribute('aria-expanded')==='true')closeCockpitMenu(true);});
+window.addEventListener('resize',()=>{if(menuToggle.offsetWidth===0)closeCockpitMenu();});
+
+function loadState(){try{const s=localStorage.getItem(STORAGE_KEY);if(s)appState={...appState,...JSON.parse(s)};}catch(e){console.error('Gagal memuat data:',e);}updateUI();}
+function saveState(){if(isSimulating)return;try{localStorage.setItem(STORAGE_KEY,JSON.stringify(appState));}catch(e){console.error('Gagal menyimpan data:',e);}}
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.remove('hidden');clearTimeout(t._timer);t._timer=setTimeout(()=>t.classList.add('hidden'),2800);}
+
+// ====== HAVERSINE ======
+function calculateHaversineKm(lat1,lon1,lat2,lon2){const R=6371,dLat=(lat2-lat1)*Math.PI/180,dLon=(lon2-lon1)*Math.PI/180;const a=Math.sin(dLat/2)**2+Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.sin(dLon/2)**2;return R*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));}
+
+// ====== DISTANCE & FUEL ENGINE ======
+function addDistanceTraveled(km){if(km<=0)return;appState.odometer+=km;appState.tripFuel+=km;const used=km/appState.consumption;appState.currentFuel=Math.max(0,appState.currentFuel-used);saveState();updateUI();}
+
+// ====== GPS ======
+function displaySpeed(kmh){const el=document.getElementById('speed-display');const r=kmh===null?'—':String(Math.round(kmh));if(el.textContent!==r)el.textContent=r;document.getElementById('speed-panel').style.setProperty('--speed-progress',Math.min(1,(kmh??0)/180));}
+function clearGpsSpeed(){clearTimeout(gpsExpiry);lastSpeedTimestamp=0;filteredSpeedKmh=null;displaySpeed(null);}
+function stopGPS(){const s=gpsSession;gpsSession=null;if(s){navigator.geolocation.clearWatch(s.watchId);clearInterval(s.probeTimer);}gpsFixes=[];distanceAnchor=null;lastGpsTimestamp=0;clearGpsSpeed();}
+
+function startGPS(){
+  if(isSimulating)return;
+  stopGPS();
+  const embedded=window.self!==window.top;
+  const policy=document.permissionsPolicy??document.featurePolicy;
+  // Allow file:// (APK offline) as a trusted context
+  const isAndroidFile=location.protocol==='file:';
+  if(!window.isSecureContext&&!isAndroidFile){updateGpsStatus('danger','GPS memerlukan halaman HTTPS.','unavailable');return;}
+  if(!navigator.geolocation){updateGpsStatus('danger','Browser ini tidak mendukung akses lokasi.','unavailable');return;}
+  if(policy?.allowsFeature?.('geolocation')===false){updateGpsStatus('danger','Akses lokasi diblokir di halaman ini.','unavailable',embedded);return;}
+  updateGpsStatus('warn','Mencari sinyal GPS…');
+  const session={startedAt:Date.now(),probePending:false};gpsSession=session;
+  const receive=(pos)=>{if(gpsSession===session&&!document.hidden)readGpsPosition(pos);};
+  const fail=(err)=>{if(gpsSession!==session)return;if(err.code===1){stopGPS();updateGpsStatus('danger','Izinkan lokasi di HP, lalu coba ulang.','unavailable',embedded);}else if(!lastSpeedTimestamp&&!document.hidden){const m=err.code===3?'GPS belum dapat sinyal. Coba di area terbuka.':'Lokasi belum tersedia. Cek GPS perangkat.';updateGpsStatus('warn',m,'unavailable');}};
+  const opts={enableHighAccuracy:true,maximumAge:0,timeout:18000};
+  session.watchId=navigator.geolocation.watchPosition(receive,fail,opts);
+  session.probeTimer=setInterval(()=>{
+    const last=Math.max(session.startedAt,lastGpsTimestamp);
+    if(document.hidden||session.probePending||Date.now()-last<GPS_PROBE_AFTER_MS)return;
+    session.probePending=true;
+    navigator.geolocation.getCurrentPosition((p)=>{session.probePending=false;receive(p);},(e)=>{session.probePending=false;fail(e);},{...opts,timeout:8000});
+  },2500);
+}
+
+function distanceBetweenFixes(a,b){return calculateHaversineKm(a.lat,a.lon,b.lat,b.lon);}
+function estimateGpsSpeed(fix){
+  const cand=gpsFixes.filter(s=>fix.timestamp-s.timestamp>=1750);
+  const targetAge=Math.max(2500,Math.min(8000,fix.accuracy*180));
+  let anchor=cand[0];
+  for(const s of cand){if(fix.timestamp-s.timestamp<targetAge)break;anchor=s;}
+  if(!anchor)return null;
+  const elapsed=fix.timestamp-anchor.timestamp;
+  const distKm=distanceBetweenFixes(anchor,fix);
+  const noise=Math.max(4,Math.hypot(anchor.accuracy,fix.accuracy)*0.9);
+  if(distKm*1000<=noise)return elapsed>=targetAge&&Math.max(anchor.accuracy,fix.accuracy)<=35?0:null;
+  const kmh=distKm*3600000/elapsed;
+  return kmh<=GPS_MAX_SPEED_KMH?kmh:null;
+}
+function trackGpsDistance(fix,kmh,devKmh){
+  if(!distanceAnchor||fix.timestamp-distanceAnchor.timestamp>GPS_HISTORY_MS||devKmh===0){distanceAnchor=fix;return;}
+  if(kmh===null||kmh<2.5)return;
+  const distKm=distanceBetweenFixes(distanceAnchor,fix);
+  const minM=Math.max(3,Math.hypot(distanceAnchor.accuracy,fix.accuracy)*(devKmh===null?0.9:0.55));
+  if(distKm*1000<minM)return;
+  const hours=(fix.timestamp-distanceAnchor.timestamp)/3600000;
+  distanceAnchor=fix;
+  if(distKm<=GPS_MAX_SPEED_KMH*hours+minM/1000)addDistanceTraveled(distKm);
+}
+function readGpsPosition(pos){
+  const {timestamp}=pos;
+  const age=Math.max(0,Date.now()-timestamp);
+  if(!Number.isFinite(timestamp)||age>=GPS_STALE_MS||timestamp<=lastGpsTimestamp)return;
+  lastGpsTimestamp=timestamp;
+  const {latitude,longitude,speed,accuracy}=pos.coords;
+  const validAcc=Number.isFinite(accuracy)&&accuracy>=0;
+  const usable=validAcc&&accuracy<=GPS_MAX_ACCURACY_M&&Number.isFinite(latitude)&&Number.isFinite(longitude);
+  const devKmh=validAcc&&accuracy<=150&&Number.isFinite(speed)&&speed>=0&&speed*3.6<=GPS_MAX_SPEED_KMH?speed*3.6:null;
+  const fix={lat:latitude,lon:longitude,accuracy,timestamp};
+  let kmh=devKmh;
+  if(usable){
+    gpsFixes=gpsFixes.filter(s=>timestamp-s.timestamp<GPS_HISTORY_MS).slice(-31);
+    const prev=gpsFixes.at(-1);
+    const plausible=!prev||distanceBetweenFixes(prev,fix)<=GPS_MAX_SPEED_KMH*(timestamp-prev.timestamp)/3600000+Math.hypot(accuracy,prev.accuracy)/1000;
+    if(plausible){kmh??=estimateGpsSpeed(fix);trackGpsDistance(fix,kmh,devKmh);gpsFixes.push(fix);}
+  }
+  if(kmh===null){if(!lastSpeedTimestamp){const m=usable?'Lokasi didapat, menunggu pembacaan kecepatan…':'GPS kurang akurat. Aktifkan lokasi presisi.';updateGpsStatus('warn',m);}return;}
+  if(devKmh===null)updateGpsStatus('safe','Kecepatan dihitung dari perubahan posisi.','estimate');
+  else updateGpsStatus('safe','Membaca kecepatan dari GPS perangkat.','gps');
+  const elapsed=timestamp-lastSpeedTimestamp;
+  if(filteredSpeedKmh===null||elapsed>=GPS_STALE_MS||kmh<0.5||filteredSpeedKmh===0){filteredSpeedKmh=kmh<0.5?0:kmh;}
+  else{const change=kmh-filteredSpeedKmh;const responseMs=Math.abs(change)>=6?180:800;filteredSpeedKmh+=change*elapsed/(elapsed+responseMs);}
+  lastSpeedTimestamp=timestamp;displaySpeed(filteredSpeedKmh);
+  clearTimeout(gpsExpiry);
+  gpsExpiry=setTimeout(()=>{clearGpsSpeed();updateGpsStatus('warn','Menunggu pembaruan GPS…');},GPS_STALE_MS-age);
+}
+function updateGpsStatus(level,text,source='waiting',showOpen=false){
+  const dot=document.getElementById('gps-dot');
+  const label=document.getElementById('gps-status-text');
+  const panel=document.getElementById('speed-panel');
+  if(label.textContent!==text)label.textContent=text;
+  if(panel.dataset.source!==source){panel.dataset.source=source;document.getElementById('speed-source').textContent=GPS_SOURCE_LABELS[source];}
+  document.getElementById('gps-open-tab').hidden=!showOpen;
+  document.getElementById('gps-retry-inline').hidden=source!=='unavailable'||showOpen;
+  dot.className='w-2.5 h-2.5 rounded-full ';
+  if(level==='safe')dot.className+='bg-cockpit-safe shadow-[0_0_8px_#00e676]';
+  else if(level==='warn')dot.className+='bg-cockpit-warn animate-pulse';
+  else dot.className+='bg-cockpit-danger';
+}
+
+// ====== SIMULATION ======
+function toggleSimulation(){
+  isSimulating=!isSimulating;
+  const btnText=document.getElementById('text-sim');
+  document.getElementById('btn-gps').disabled=isSimulating;
+  if(isSimulating){
+    stopGPS();liveStateBeforeSimulation=appState;appState={...appState};
+    btnText.textContent='Stop Simulasi';
+    updateGpsStatus('warn','Simulasi aktif · data perjalanan asli tidak berubah.','simulation');
+    showToast('Mode Simulasi Jalan Aktif');
+    let simSpeed=45;displaySpeed(simSpeed);
+    simInterval=setInterval(()=>{
+      const delta=(Math.random()-0.45)*8;simSpeed=Math.max(40,Math.min(88,simSpeed+delta));displaySpeed(simSpeed);
+      addDistanceTraveled((simSpeed/3600)*15);
+    },1000);
+  }else{
+    clearInterval(simInterval);appState=liveStateBeforeSimulation;liveStateBeforeSimulation=null;
+    btnText.textContent='Tes Jalan (Simulasi)';updateUI();startGPS();showToast('Simulasi Dihentikan');
+  }
+}
+
+// ====== UI UPDATE ======
+function updateUI(){
+  document.getElementById('odo-display').textContent=appState.odometer.toFixed(1).padStart(7,'0');
+  document.getElementById('trip-display').textContent=appState.tripFuel.toFixed(1);
+  const pct=Math.min(100,Math.max(0,(appState.currentFuel/appState.tankCapacity)*100));
+  const pctR=Math.round(pct);
+  const barFill=document.getElementById('fuel-bar-fill');
+  const pctText=document.getElementById('fuel-percent-text');
+  const fuelIcon=document.getElementById('fuel-icon');
+  barFill.style.width=pct+'%';pctText.textContent=pctR+'%';
+  barFill.className='h-full rounded-lg transition-all duration-500 ease-out ';
+  pctText.className='font-digital font-extrabold text-xl ';
+  fuelIcon.className='w-5 h-5 transition-colors ';
+  if(pct<=18){barFill.className+='bg-cockpit-danger animate-fuel-critical';pctText.className+='text-cockpit-danger glow-danger animate-fuel-critical';fuelIcon.className+='text-cockpit-danger animate-fuel-critical';}
+  else if(pct<=40){barFill.className+='bg-cockpit-warn';pctText.className+='text-cockpit-warn';fuelIcon.className+='text-cockpit-warn';}
+  else{barFill.className+='bg-cockpit-safe';pctText.className+='text-cockpit-safe';fuelIcon.className+='text-cockpit-safe';}
+  document.getElementById('fuel-liters-display').textContent=appState.currentFuel.toFixed(2);
+  document.getElementById('max-cap-label').textContent=appState.tankCapacity.toFixed(1);
+  document.getElementById('range-display').textContent=Math.round(appState.currentFuel*appState.consumption);
+  document.getElementById('avg-cons-label').textContent=appState.consumption;
+}
+
+// ====== MODALS ======
+function openModal(id,trigger){
+  modalTrigger=trigger;
+  if(menuToggle.getAttribute('aria-expanded')==='true'){if(cockpitActions.contains(modalTrigger))modalTrigger=menuToggle;closeCockpitMenu();}
+  if(id==='modal-settings'){
+    document.getElementById('set-capacity').value=appState.tankCapacity;
+    document.getElementById('set-consumption').value=appState.consumption;
+    document.getElementById('set-price').value=appState.fuelPrice;
+    document.getElementById('set-current-fuel').value=appState.currentFuel.toFixed(2);
+    document.getElementById('set-odometer').value=appState.odometer.toFixed(1);
+  }
+  const el=document.getElementById(id);el.classList.remove('hidden');el.classList.add('flex');
+  el.querySelector('button').focus({preventScroll:true});
+}
+function closeModal(id){const el=document.getElementById(id);el.classList.add('hidden');el.classList.remove('flex');modalTrigger?.focus({preventScroll:true});modalTrigger=null;}
+function openRefuelModal(trigger){
+  document.getElementById('input-rupiah').value='';document.getElementById('input-liter').value='';
+  document.getElementById('converted-liters').textContent='0.00';
+  document.getElementById('modal-price-info').textContent=appState.fuelPrice.toLocaleString('id-ID');
+  switchRefuelTab('rupiah');openModal('modal-refuel',trigger);
+}
+function switchRefuelTab(mode){
+  refuelMode=mode;
+  const tabRp=document.getElementById('tab-rupiah'),tabL=document.getElementById('tab-liter');
+  const pRp=document.getElementById('panel-rupiah'),pL=document.getElementById('panel-liter');
+  if(mode==='rupiah'){tabRp.className='py-2 rounded-lg text-xs font-bold bg-cockpit-accent text-slate-950 transition';tabL.className='py-2 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition';pRp.classList.remove('hidden');pL.classList.add('hidden');}
+  else{tabL.className='py-2 rounded-lg text-xs font-bold bg-cockpit-accent text-slate-950 transition';tabRp.className='py-2 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition';pL.classList.remove('hidden');pRp.classList.add('hidden');}
+}
+function setRupiahPreset(amt){document.getElementById('input-rupiah').value=amt;calcFromRupiah();}
+function calcFromRupiah(){const rp=parseFloat(document.getElementById('input-rupiah').value)||0;document.getElementById('converted-liters').textContent=(rp/appState.fuelPrice).toFixed(2);}
+function submitRefuel(){
+  let add=0;
+  if(refuelMode==='rupiah'){const rp=parseFloat(document.getElementById('input-rupiah').value)||0;add=rp/appState.fuelPrice;}
+  else{add=parseFloat(document.getElementById('input-liter').value)||0;}
+  if(add<=0){showToast('Masukkan jumlah pembelian BBM!');return;}
+  appState.currentFuel=Math.min(appState.tankCapacity,appState.currentFuel+add);
+  if(document.getElementById('chk-reset-trip').checked){appState.tripFuel=0;distanceAnchor=null;}
+  saveState();updateUI();closeModal('modal-refuel');showToast(`Berhasil tambah +${add.toFixed(2)} Liter BBM`);
+}
+function fillFullTank(){
+  appState.currentFuel=appState.tankCapacity;
+  if(document.getElementById('chk-reset-trip').checked){appState.tripFuel=0;distanceAnchor=null;}
+  saveState();updateUI();closeModal('modal-refuel');showToast(`Tangki Penuh (${appState.tankCapacity} L)`);
+}
+function resetTripOnly(){appState.tripFuel=0;distanceAnchor=null;saveState();updateUI();showToast('Trip BBM di-reset ke 0.0 km');}
+function saveSettings(){
+  const cap=parseFloat(document.getElementById('set-capacity').value);
+  const cons=parseFloat(document.getElementById('set-consumption').value);
+  const price=parseFloat(document.getElementById('set-price').value);
+  const cur=parseFloat(document.getElementById('set-current-fuel').value);
+  const odo=parseFloat(document.getElementById('set-odometer').value);
+  if(cap>0)appState.tankCapacity=cap;
+  if(cons>0)appState.consumption=cons;
+  if(price>0)appState.fuelPrice=price;
+  if(!isNaN(cur)&&cur>=0)appState.currentFuel=Math.min(appState.tankCapacity,cur);
+  if(!isNaN(odo)&&odo>=0)appState.odometer=odo;
+  saveState();updateUI();closeModal('modal-settings');showToast('Kalibrasi Mio Sporty Tersimpan');
+}
+
+// ====== WAKE LOCK (native bridge → WakeLock API) ======
+async function toggleWakeLock(){
+  const icon=document.getElementById('icon-wakelock');
+  const btn=document.getElementById('btn-wakelock');
+  // Try native bridge first (APK)
+  if(window.AndroidBridge?.setKeepScreenOn){
+    const isOn=!!wakeLock;
+    const newState=!isOn;
+    window.AndroidBridge.setKeepScreenOn(newState);
+    if(newState){icon.classList.add('text-cockpit-accent');btn.classList.add('border-cockpit-accent');wakeLock={_native:true};showToast('Layar HP dikunci tetap menyala');}
+    else{icon.classList.remove('text-cockpit-accent');btn.classList.remove('border-cockpit-accent');wakeLock=null;showToast('Kunci layar dimatikan');}
+    return;
+  }
+  // Fallback to WakeLock API (Chrome/WebView secure context)
+  if(!('wakeLock' in navigator)){showToast('Perangkat tidak mendukung fitur layar tetap nyala');return;}
+  try{
+    if(wakeLock!==null){await wakeLock.release();wakeLock=null;icon.classList.remove('text-cockpit-accent');btn.classList.remove('border-cockpit-accent');showToast('Kunci layar dimatikan');}
+    else{wakeLock=await navigator.wakeLock.request('screen');icon.classList.add('text-cockpit-accent');btn.classList.add('border-cockpit-accent');showToast('Layar HP dikunci tetap menyala');wakeLock.addEventListener('release',()=>{wakeLock=null;icon.classList.remove('text-cockpit-accent');btn.classList.remove('border-cockpit-accent');});}
+  }catch(err){showToast('Gagal mengaktifkan Wake Lock');}
+}
+
+// ====== INIT ======
+document.addEventListener('visibilitychange',()=>{
+  if(!document.hidden&&gpsSession&&Date.now()-Math.max(gpsSession.startedAt,lastGpsTimestamp)>=GPS_STALE_MS)startGPS();
+});
+document.addEventListener('DOMContentLoaded',()=>{
+  loadState();startGPS();
+  // Auto-enable native wake lock if the Android bridge is available
+  if(window.AndroidBridge?.setKeepScreenOn){
+    window.AndroidBridge.setKeepScreenOn(true);
+    setTimeout(()=>{
+      document.getElementById('icon-wakelock').classList.add('text-cockpit-accent');
+      document.getElementById('btn-wakelock').classList.add('border-cockpit-accent');
+      wakeLock={_native:true};
+    },100);
+  }
+});
+</script>
+</body>
+</html>
