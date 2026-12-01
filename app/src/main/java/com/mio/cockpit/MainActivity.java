@@ -3,11 +3,13 @@ package com.mio.cockpit;
 import android.Manifest;
 import android.annotation.SuppressLint;
 import android.content.pm.PackageManager;
+import android.location.GnssStatus;
 import android.location.Location;
 import android.location.LocationListener;
 import android.location.LocationManager;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
 import android.os.Looper;
 import android.view.WindowManager;
 import android.webkit.GeolocationPermissions;
@@ -43,6 +45,19 @@ public class MainActivity extends AppCompatActivity {
 
         @Override
         public void onStatusChanged(String provider, int status, Bundle extras) { }
+    };
+
+    // Diagnostik: jumlah satelit terpakai/terlihat
+    private final GnssStatus.Callback gnssCallback = new GnssStatus.Callback() {
+        @Override
+        public void onSatelliteStatusChanged(@NonNull GnssStatus status) {
+            int total = status.getSatelliteCount();
+            int used = 0;
+            for (int i = 0; i < total; i++) {
+                if (status.usedInFix(i)) used++;
+            }
+            sendDiag("sat", used + "/" + total);
+        }
     };
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -155,8 +170,16 @@ public class MainActivity extends AppCompatActivity {
             lm.requestLocationUpdates(LocationManager.GPS_PROVIDER, 1000L, 0f,
                     locationListener, Looper.getMainLooper());
             registered = true;
+            sendDiag("reg", "ok");
         } catch (SecurityException | IllegalArgumentException e) {
             registered = false;
+            sendDiag("reg", "gagal");
+            return;
+        }
+        try {
+            lm.registerGnssStatusCallback(gnssCallback, new Handler(Looper.getMainLooper()));
+        } catch (RuntimeException ignored) {
+            sendDiag("sat", "n/a");
         }
     }
 
@@ -165,6 +188,7 @@ public class MainActivity extends AppCompatActivity {
         LocationManager lm = (LocationManager) getSystemService(LOCATION_SERVICE);
         if (lm != null) {
             try { lm.removeUpdates(locationListener); } catch (RuntimeException ignored) { }
+            try { lm.unregisterGnssStatusCallback(gnssCallback); } catch (RuntimeException ignored) { }
         }
         registered = false;
     }
@@ -178,6 +202,12 @@ public class MainActivity extends AppCompatActivity {
                 "window.onNativeLocation&&window.onNativeLocation(%.7f,%.7f,%.3f,%.1f,%d)",
                 l.getLatitude(), l.getLongitude(), speed, accuracy, timestamp);
         webView.evaluateJavascript(js, null);
+    }
+
+    private void sendDiag(String key, String value) {
+        if (webView == null) return;
+        webView.evaluateJavascript(
+                "window.onNativeDiag&&window.onNativeDiag('" + key + "','" + value + "')", null);
     }
 
     private void sendGpsState(String provider, String state) {
@@ -217,6 +247,6 @@ public class MainActivity extends AppCompatActivity {
         public String getPlatform() { return "android"; }
 
         @JavascriptInterface
-        public String getVersion() { return "1.1.0"; }
+        public String getVersion() { return "1.2.0"; }
     }
 }
