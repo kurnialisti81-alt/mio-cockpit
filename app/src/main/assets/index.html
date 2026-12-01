@@ -508,8 +508,11 @@ function startNativeGPS(){
   const bridge=window.AndroidBridge;
   if(!bridge||typeof bridge.startLocation!=='function')return false;
   const session={startedAt:Date.now(),native:true};gpsSession=session;
+  let nativeCount=0;
   window.onNativeLocation=(lat,lon,speed,accuracy,ts)=>{
     if(gpsSession!==session||document.hidden)return;
+    nativeCount++;
+    if(!lastSpeedTimestamp)updateGpsStatus('warn','Mencari sinyal GPS… ('+nativeCount+' titik, ±'+Math.round(accuracy)+' m)');
     readGpsPosition({timestamp:ts,coords:{latitude:lat,longitude:lon,speed:speed<0?null:speed,accuracy}});
   };
   let st;
