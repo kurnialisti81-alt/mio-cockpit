@@ -9,7 +9,6 @@ import android.location.LocationManager;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Looper;
-import android.os.SystemClock;
 import android.view.WindowManager;
 import android.webkit.GeolocationPermissions;
 import android.webkit.JavascriptInterface;
@@ -172,9 +171,7 @@ public class MainActivity extends AppCompatActivity {
 
     private void sendLocation(Location l) {
         if (webView == null) return;
-        long ageMs = Math.max(0L,
-                (SystemClock.elapsedRealtimeNanos() - l.getElapsedRealtimeNanos()) / 1000000L);
-        long timestamp = System.currentTimeMillis() - ageMs;
+        long timestamp = System.currentTimeMillis();
         float speed = l.hasSpeed() ? l.getSpeed() : -1f;
         float accuracy = l.hasAccuracy() ? l.getAccuracy() : 9999f;
         String js = String.format(Locale.US,
