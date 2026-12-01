@@ -502,17 +502,19 @@ function stopGPS(){const s=gpsSession;gpsSession=null;if(s){if(s.native){try{win
 window.onNativeGpsState=(state)=>{
   if(!gpsSession||!gpsSession.native)return;
   if(state==='disabled')updateGpsStatus('danger','GPS perangkat mati. Aktifkan Lokasi di HP.','unavailable');
-  else updateGpsStatus('warn','Mencari sinyal GPS…');
+  else if(!lastSpeedTimestamp)updateGpsStatus('warn','Mencari sinyal GPS…');
 };
 function startNativeGPS(){
   const bridge=window.AndroidBridge;
   if(!bridge||typeof bridge.startLocation!=='function')return false;
   const session={startedAt:Date.now(),native:true};gpsSession=session;
-  let nativeCount=0;
+  const diag={reg:'-',sat:'-',n:0,acc:'-'};
+  const waitText=()=>'Mencari sinyal GPS… [v3 · reg:'+diag.reg+' · sat '+diag.sat+' · '+diag.n+' titik'+(diag.n?' ±'+diag.acc+' m':'')+']';
+  const showWait=()=>{if(gpsSession===session&&!lastSpeedTimestamp)updateGpsStatus('warn',waitText());};
+  window.onNativeDiag=(k,v)=>{if(gpsSession!==session)return;diag[k]=v;showWait();};
   window.onNativeLocation=(lat,lon,speed,accuracy,ts)=>{
     if(gpsSession!==session||document.hidden)return;
-    nativeCount++;
-    if(!lastSpeedTimestamp)updateGpsStatus('warn','Mencari sinyal GPS… ('+nativeCount+' titik, ±'+Math.round(accuracy)+' m)');
+    diag.n++;diag.acc=Math.round(accuracy);showWait();
     readGpsPosition({timestamp:ts,coords:{latitude:lat,longitude:lon,speed:speed<0?null:speed,accuracy}});
   };
   let st;
@@ -520,7 +522,7 @@ function startNativeGPS(){
   if(st==='denied'){stopGPS();updateGpsStatus('danger','Izinkan lokasi di HP, lalu coba ulang.','unavailable');}
   else if(st==='coarse'){stopGPS();updateGpsStatus('danger','Aktifkan izin lokasi presisi (tepat) untuk aplikasi ini.','unavailable');}
   else if(st==='disabled')updateGpsStatus('danger','GPS perangkat mati. Aktifkan Lokasi di HP.','unavailable');
-  else updateGpsStatus('warn','Mencari sinyal GPS…');
+  else showWait();
   return true;
 }
 function startGPS(){
