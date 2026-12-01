@@ -451,6 +451,27 @@ let appState = { tankCapacity:3.7, consumption:32.0, fuelPrice:10000, currentFue
 const GPS_STALE_MS=9000, GPS_HISTORY_MS=16000, GPS_PROBE_AFTER_MS=5000, GPS_MAX_SPEED_KMH=200, GPS_MAX_ACCURACY_M=60;
 const GPS_SOURCE_LABELS={waiting:'Mencari GPS',gps:'GPS perangkat',estimate:'Estimasi GPS',unavailable:'GPS belum siap',simulation:'Simulasi'};
 let gpsFixes=[], distanceAnchor=null, lastGpsTimestamp=0, lastSpeedTimestamp=0, filteredSpeedKmh=null;
+// Filter kecepatan: deadband diam/jalan + penghalusan + anti-lonjakan
+const SPEED_START_KMH=5, SPEED_STOP_KMH=2.5, SPEED_CONFIRM=2;
+let speedHistory=[], motionMoving=false, motionCount=0, shownSpeed=0;
+function resetSpeedFilter(){speedHistory=[];motionMoving=false;motionCount=0;shownSpeed=0;}
+// Status gerak dengan histeresis: butuh 2 pembacaan berturut-turut untuk berpindah antara diam dan jalan
+function updateMotion(kmh,accuracy){
+  const startTh=accuracy>25?SPEED_START_KMH+2:SPEED_START_KMH;
+  const fast=kmh>=(motionMoving?SPEED_STOP_KMH:startTh);
+  if(fast===motionMoving){motionCount=0;}
+  else if(++motionCount>=SPEED_CONFIRM){motionMoving=fast;motionCount=0;}
+  return motionMoving;
+}
+function smoothSpeed(kmh,prev,dtMs){
+  speedHistory.push(kmh);if(speedHistory.length>3)speedHistory.shift();
+  let v=kmh;
+  if(speedHistory.length===3){const med=[...speedHistory].sort((a,b)=>a-b)[1];if(Math.abs(kmh-med)>12)v=med;}
+  const dt=Math.min(dtMs,2000),d=Math.abs(v-prev);
+  const tau=d>=10?350:d>=4?700:d>=1.5?1200:2000;
+  return prev+(v-prev)*dt/(dt+tau);
+}
+function stableRound(v){if(Math.abs(v-shownSpeed)>=0.9)shownSpeed=Math.round(v);return shownSpeed;}
 let gpsExpiry=null, gpsSession=null, isSimulating=false, liveStateBeforeSimulation=null, simInterval=null, wakeLock=null;
 let refuelMode='rupiah', modalTrigger=null;
 
@@ -474,12 +495,35 @@ function addDistanceTraveled(km){if(km<=0)return;appState.odometer+=km;appState.
 
 // ====== GPS ======
 function displaySpeed(kmh){const el=document.getElementById('speed-display');const r=kmh===null?'—':String(Math.round(kmh));if(el.textContent!==r)el.textContent=r;document.getElementById('speed-panel').style.setProperty('--speed-progress',Math.min(1,(kmh??0)/180));}
-function clearGpsSpeed(){clearTimeout(gpsExpiry);lastSpeedTimestamp=0;filteredSpeedKmh=null;displaySpeed(null);}
-function stopGPS(){const s=gpsSession;gpsSession=null;if(s){navigator.geolocation.clearWatch(s.watchId);clearInterval(s.probeTimer);}gpsFixes=[];distanceAnchor=null;lastGpsTimestamp=0;clearGpsSpeed();}
+function clearGpsSpeed(){clearTimeout(gpsExpiry);lastSpeedTimestamp=0;filteredSpeedKmh=null;resetSpeedFilter();displaySpeed(null);}
+function stopGPS(){const s=gpsSession;gpsSession=null;if(s){if(s.native){try{window.AndroidBridge.stopLocation();}catch(e){}}else{navigator.geolocation.clearWatch(s.watchId);clearInterval(s.probeTimer);}}gpsFixes=[];distanceAnchor=null;lastGpsTimestamp=0;clearGpsSpeed();}
 
+// GPS native (APK Android): kecepatan Doppler dari LocationManager, dikirim lewat AndroidBridge
+window.onNativeGpsState=(state)=>{
+  if(!gpsSession||!gpsSession.native)return;
+  if(state==='disabled')updateGpsStatus('danger','GPS perangkat mati. Aktifkan Lokasi di HP.','unavailable');
+  else updateGpsStatus('warn','Mencari sinyal GPS…');
+};
+function startNativeGPS(){
+  const bridge=window.AndroidBridge;
+  if(!bridge||typeof bridge.startLocation!=='function')return false;
+  const session={startedAt:Date.now(),native:true};gpsSession=session;
+  window.onNativeLocation=(lat,lon,speed,accuracy,ts)=>{
+    if(gpsSession!==session||document.hidden)return;
+    readGpsPosition({timestamp:ts,coords:{latitude:lat,longitude:lon,speed:speed<0?null:speed,accuracy}});
+  };
+  let st;
+  try{st=bridge.startLocation();}catch(e){gpsSession=null;return false;}
+  if(st==='denied'){stopGPS();updateGpsStatus('danger','Izinkan lokasi di HP, lalu coba ulang.','unavailable');}
+  else if(st==='coarse'){stopGPS();updateGpsStatus('danger','Aktifkan izin lokasi presisi (tepat) untuk aplikasi ini.','unavailable');}
+  else if(st==='disabled')updateGpsStatus('danger','GPS perangkat mati. Aktifkan Lokasi di HP.','unavailable');
+  else updateGpsStatus('warn','Mencari sinyal GPS…');
+  return true;
+}
 function startGPS(){
   if(isSimulating)return;
   stopGPS();
+  if(startNativeGPS())return;
   const embedded=window.self!==window.top;
   const policy=document.permissionsPolicy??document.featurePolicy;
   // Allow file:// (APK offline) as a trusted context
@@ -535,20 +579,23 @@ function readGpsPosition(pos){
   const usable=validAcc&&accuracy<=GPS_MAX_ACCURACY_M&&Number.isFinite(latitude)&&Number.isFinite(longitude);
   const devKmh=validAcc&&accuracy<=150&&Number.isFinite(speed)&&speed>=0&&speed*3.6<=GPS_MAX_SPEED_KMH?speed*3.6:null;
   const fix={lat:latitude,lon:longitude,accuracy,timestamp};
-  let kmh=devKmh;
+  let kmh=devKmh, plausible=false;
   if(usable){
     gpsFixes=gpsFixes.filter(s=>timestamp-s.timestamp<GPS_HISTORY_MS).slice(-31);
     const prev=gpsFixes.at(-1);
-    const plausible=!prev||distanceBetweenFixes(prev,fix)<=GPS_MAX_SPEED_KMH*(timestamp-prev.timestamp)/3600000+Math.hypot(accuracy,prev.accuracy)/1000;
-    if(plausible){kmh??=estimateGpsSpeed(fix);trackGpsDistance(fix,kmh,devKmh);gpsFixes.push(fix);}
+    plausible=!prev||distanceBetweenFixes(prev,fix)<=GPS_MAX_SPEED_KMH*(timestamp-prev.timestamp)/3600000+Math.hypot(accuracy,prev.accuracy)/1000;
+    if(plausible)kmh??=estimateGpsSpeed(fix);
   }
+  const moving=kmh===null?motionMoving:updateMotion(kmh,accuracy);
+  if(usable&&plausible){trackGpsDistance(fix,moving?kmh:null,devKmh);gpsFixes.push(fix);}
   if(kmh===null){if(!lastSpeedTimestamp){const m=usable?'Lokasi didapat, menunggu pembacaan kecepatan…':'GPS kurang akurat. Aktifkan lokasi presisi.';updateGpsStatus('warn',m);}return;}
   if(devKmh===null)updateGpsStatus('safe','Kecepatan dihitung dari perubahan posisi.','estimate');
   else updateGpsStatus('safe','Membaca kecepatan dari GPS perangkat.','gps');
   const elapsed=timestamp-lastSpeedTimestamp;
-  if(filteredSpeedKmh===null||elapsed>=GPS_STALE_MS||kmh<0.5||filteredSpeedKmh===0){filteredSpeedKmh=kmh<0.5?0:kmh;}
-  else{const change=kmh-filteredSpeedKmh;const responseMs=Math.abs(change)>=6?180:800;filteredSpeedKmh+=change*elapsed/(elapsed+responseMs);}
-  lastSpeedTimestamp=timestamp;displaySpeed(filteredSpeedKmh);
+  if(!moving){filteredSpeedKmh=0;shownSpeed=0;speedHistory=[];}
+  else if(filteredSpeedKmh===null||filteredSpeedKmh===0||elapsed>=GPS_STALE_MS){filteredSpeedKmh=kmh;speedHistory=[kmh];shownSpeed=Math.round(kmh);}
+  else{filteredSpeedKmh=smoothSpeed(kmh,filteredSpeedKmh,elapsed);stableRound(filteredSpeedKmh);}
+  lastSpeedTimestamp=timestamp;displaySpeed(shownSpeed);
   clearTimeout(gpsExpiry);
   gpsExpiry=setTimeout(()=>{clearGpsSpeed();updateGpsStatus('warn','Menunggu pembaruan GPS…');},GPS_STALE_MS-age);
 }
